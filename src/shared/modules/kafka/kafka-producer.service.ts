@@ -1,3 +1,4 @@
+import { mskIamOptions } from './msk-iam';
 import {
   Injectable,
   OnApplicationShutdown,
@@ -437,6 +438,9 @@ export class KafkaProducerService
       retries: 0,
       repeatOnStaleMetadata: false,
     };
+
+    const iam = mskIamOptions(KafkaConfig.brokers);
+    if (iam) return { ...options, ...iam };
 
     if (KafkaConfig.tls.enabled) {
       options.tls = {
