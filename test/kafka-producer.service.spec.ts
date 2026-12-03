@@ -410,6 +410,11 @@ describe('KafkaProducerService lifecycle', () => {
 
     expect(Producer).toHaveBeenCalledTimes(2);
     expect(Admin).toHaveBeenCalledTimes(2);
+    const secondBrokerFirst = expect.objectContaining({
+      bootstrapBrokers: ['broker-2:9092', 'broker-1:9092'],
+    });
+    expect(Producer).toHaveBeenNthCalledWith(2, secondBrokerFirst);
+    expect(Admin).toHaveBeenNthCalledWith(2, secondBrokerFirst);
     expect(failedPair.producer.close).toHaveBeenCalledTimes(1);
     expect(failedPair.admin.close).toHaveBeenCalledTimes(1);
     expect(recoveredPair.producer.metadata).toHaveBeenCalledTimes(1);

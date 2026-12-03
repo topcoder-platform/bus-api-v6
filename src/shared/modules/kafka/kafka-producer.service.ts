@@ -30,6 +30,10 @@ interface ClosableKafkaClient {
 }
 
 type BusProducer = Producer<Buffer, Buffer, Buffer, Buffer>;
+type BusClientOptions = Omit<
+  ProducerOptions<Buffer, Buffer, Buffer, Buffer> & AdminOptions,
+  'bootstrapBrokers'
+> & { bootstrapBrokers: string[] };
 type KafkaClientRole = 'producer' | 'admin';
 
 interface KafkaClientListeners {
@@ -82,13 +86,7 @@ export class KafkaProducerService
   implements OnModuleInit, OnApplicationShutdown
 {
   private readonly logger = LoggerService.forRoot(KafkaProducerService.name);
-  private readonly clientOptions: ProducerOptions<
-    Buffer,
-    Buffer,
-    Buffer,
-    Buffer
-  > &
-    AdminOptions;
+  private readonly clientOptions: BusClientOptions;
   private clients?: KafkaClientSet;
   private recoveryCandidate?: KafkaClientSet;
   private activeMetadataProbe?: ActiveMetadataProbe;
@@ -421,15 +419,8 @@ export class KafkaProducerService
    * @returns Shared client options containing brokers and independent timeouts.
    * @throws Error when a configured SASL mechanism is unsupported.
    */
-  private createClientOptions(): ProducerOptions<
-    Buffer,
-    Buffer,
-    Buffer,
-    Buffer
-  > &
-    AdminOptions {
-    const options: ProducerOptions<Buffer, Buffer, Buffer, Buffer> &
-      AdminOptions = {
+  private createClientOptions(): BusClientOptions {
+    const options: BusClientOptions = {
       clientId: KafkaConfig.clientId,
       bootstrapBrokers: KafkaConfig.brokers,
       connectTimeout: KafkaConfig.connectionTimeout,
@@ -495,18 +486,28 @@ export class KafkaProducerService
    * live metadata verification. Candidate error events are retained so a pair
    * cannot be marked ready after emitting a terminal error.
    *
+   * @param attempt One-based attempt in the current recovery cycle.
    * @returns A promise resolving to a newly allocated, inactive client pair.
    */
-  private async createClientSet(): Promise<KafkaClientSet> {
+  private async createClientSet(attempt: number): Promise<KafkaClientSet> {
     let producer: BusProducer | undefined;
     let admin: Admin | undefined;
 
     try {
-      producer = new Producer<Buffer, Buffer, Buffer, Buffer>(
-        this.clientOptions,
-      );
+      // A broker can accept a connection and then time out serving metadata.
+      // Each fresh pair should try the next bootstrap address in that case.
+      const brokers = this.clientOptions.bootstrapBrokers;
+      const offset = (attempt - 1) % brokers.length;
+      const options = {
+        ...this.clientOptions,
+        bootstrapBrokers: [
+          ...brokers.slice(offset),
+          ...brokers.slice(0, offset),
+        ],
+      };
+      producer = new Producer<Buffer, Buffer, Buffer, Buffer>(options);
       producer.on('error', ignoreDetachedKafkaError);
-      admin = new Admin(this.clientOptions);
+      admin = new Admin(options);
       admin.on('error', ignoreDetachedKafkaError);
 
       const clients = {
@@ -992,7 +993,7 @@ export class KafkaProducerService
 
       let candidate: KafkaClientSet | undefined;
       try {
-        candidate = await this.createClientSet();
+        candidate = await this.createClientSet(attempt);
         if (this.shuttingDown) {
           await this.closeClientSet(candidate);
           return;
