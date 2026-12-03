@@ -143,3 +143,7 @@ package; it preserves older tooling interfaces while using the patched matcher.
 The Docker build runs lint, compilation and tests before copying production
 dependencies into the runtime. The shared authentication library is pinned to
 an immutable revision, and the existing audience/issuer configuration applies.
+
+## Amazon MSK on ECS
+
+ECS injects `/config/common/global-appvar/MSK_IAM_BROKERS` as `MSK_IAM_BROKERS`. Set this SecureString to the comma-separated private IAM bootstrap addresses returned by MSK for the task region. The client verifies the broker certificate and signs each SASL/OAUTHBEARER handshake with its ECS task role. Provision its topic and consumer-group permissions before deployment. Local Kafka development can continue to use the existing broker settings.
