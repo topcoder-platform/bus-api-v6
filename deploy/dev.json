@@ -15,5 +15,8 @@
   "branch": "develop",
   "images": {
     "bus-api-v6": "bus-api-v6"
+  },
+  "imageUsers": {
+    "bus-api-v6": "node"
   }
 }
