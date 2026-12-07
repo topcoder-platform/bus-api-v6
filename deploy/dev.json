@@ -18,5 +18,10 @@
   },
   "imageUsers": {
     "bus-api-v6": "node"
+  },
+  "devJwtParameters": {
+    "bus-api-v6": [
+      "/config/common/global-appvar/JWT_ISSUER_POLICIES"
+    ]
   }
 }
