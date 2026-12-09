@@ -29,6 +29,10 @@ commands:
           suite_ref=a7dc05aae8262821e4314f8ff628508a5b9d882d
           suite_sha=a7dc05aae8262821e4314f8ff628508a5b9d882d
           case "${CIRCLE_BRANCH:-}" in
+            master)
+              suite_ref=refs/tags/v2.0.16
+              suite_sha=a07be974284e115a109479b800612d858a196693
+              ;;
             dev|develop|feat/dev-identity-rs256)
               suite_ref=0a133f37567d02182e3264cc7d85612112657089
               suite_sha=$suite_ref
