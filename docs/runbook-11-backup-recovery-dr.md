@@ -1,0 +1,23 @@
+# bus-api-v6 — Backup, recovery and disaster recovery
+
+## Recovery unit
+
+Recover the producer configuration independently of broker data. Ask the topic owner to verify retention, replication, offsets and downstream idempotency before authorizing replay.
+
+## Recovery-point selection and exercise
+
+1. Kafka retention and replication govern event availability. Obtain per-topic retention, partition recovery and consumer-offset evidence from the broker owner. Rebuilding the API image does not recover expired records.
+2. Recover into an isolated target under the incident owner. Suppress production side effects and preserve the original resources during validation.
+3. Record the newest reconciled transaction or event, elapsed recovery time and validation result. The incident owner authorizes cutover after data owners reconcile outstanding changes.
+
+For a regional outage, the incident commander and data owners must verify recoverable copies, keys, identity settings and dependencies in the proposed recovery region before directing traffic there. Regional failover capability and achieved recovery times require a recorded exercise.
+
+## Audit evidence outstanding
+
+An approved recovery time objective (RTO), recovery point objective (RPO), retention settings and a dated restore exercise are needed to assess this procedure. Link the service owner’s approved objectives and the latest recovery receipt in the restricted audit record. An image deployment or passing health check alone cannot establish data recoverability.
+
+## References and evidence
+
+- [src/api/bus/bus.service.ts](../src/api/bus/bus.service.ts) · [src/api/bus/event-payload-validator.service.ts](../src/api/bus/event-payload-validator.service.ts) · [src/shared/modules/kafka/kafka-producer.service.ts](../src/shared/modules/kafka/kafka-producer.service.ts)
+- [Deployment and rollback](runbook-10-deployment-rollback.md)
+- [Restricted infrastructure evidence](https://github.com/topcoder-platform/v6-services-iac/blob/dee28e8a34b08f5c049c863f49560f96f01b7ae7/services/bus-api-v6/deploy/prod-baseline.json)
