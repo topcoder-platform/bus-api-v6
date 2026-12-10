@@ -1,5 +1,11 @@
 # bus-api-v6 — Data flow and classification
 
+## Personally identifiable information (PII)
+
+**PII in transit.** Publishers can submit complete event payloads, including email requests with recipient addresses, names and personalized template data. Bus validates the envelope and publishes the supplied body to Kafka. Classify the payload, any identifying message key and downstream copies according to the personal information they carry. [event-payload-validator.service.ts](../src/api/bus/event-payload-validator.service.ts) · [bus.service.ts](../src/api/bus/bus.service.ts) · [README.md](../README.md)
+
+**Handling.** Use topic, time and delivery status for investigation. Keep raw records, payload samples and replay extracts containing PII within the authorized producer and consumer boundary.
+
 ## Data in motion
 
 Validate the topic, originator, timestamp, MIME type and payload envelope. Preserve additional fields for downstream consumers. Wait for Kafka to accept the record before returning 202. Downstream consumers process it on their own offsets and can fail after HTTP success.
